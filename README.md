@@ -26,7 +26,10 @@ assets/             Images, video, resume.pdf
 - **Add media:** put files in `assets/images/` or `assets/video/`, then replace a `<div class="media-ph">…</div>` placeholder with:
   - Image: `<img src="../assets/images/name.jpg" alt="Description">`
   - Video: `<video src="../assets/video/name.mp4" controls muted playsinline></video>`
-  - Images inside `.gallery` open in a lightbox when clicked.
+  - Every hero, figure, and gallery image opens in a lightbox when clicked. Inside a `.gallery`, visitors can step through the set with the arrow buttons or arrow keys.
+  - Gallery images can use a small thumbnail plus a full-size version: `<img src="…-thumb.jpg" data-full="….jpg" alt="Caption shown in the lightbox">`.
+- **Card images:** set `thumb` on a project in `js/data.js` (a 640×360 image in `assets/images/cards/`). Without one, the card shows its focus area.
+- **Preparing photos:** strip metadata (phone photos carry GPS location) and resize before adding, e.g. `magick in.HEIC -auto-orient -strip -resize 1600x1600 -quality 80 out.jpg`.
 - **Change colors:** edit the tokens at the top of `css/styles.css` (light and dark).
 
 ## Preview locally

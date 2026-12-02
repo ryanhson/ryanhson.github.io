@@ -29,6 +29,7 @@ const EXPERIENCE = {
    - context:    where the project happened (shown on cards and project pages)
    - experience: optional key into EXPERIENCE; links the project to that role
    - skills:     must match names in SKILL_GROUPS below
+   - thumb:      optional card image (16:9); without one the card shows its focus area
    - featured:   shows on the home page
    - keyResult:  one short headline number/outcome for the "At a glance" box */
 const PROJECTS = [
@@ -47,6 +48,7 @@ const PROJECTS = [
   },
   {
     id: "eeprom-serialization-tool",
+    thumb: "assets/images/cards/eeprom-serialization-tool.jpg",
     title: "EEPROM Serialization Tool",
     summary: "A C# application that automates EEPROM serialization of PCAs over a USB-to-I²C bridge, with read-back verification and traceability.",
     date: "Summer 2026",
@@ -60,6 +62,7 @@ const PROJECTS = [
   },
   {
     id: "bom-availability-checker",
+    thumb: "assets/images/cards/bom-availability-checker.jpg",
     title: "BOM Availability Checker",
     summary: "A Python tool that checks component stock across approved distributors and generates color-coded sourcing reports.",
     date: "Summer 2026",
@@ -73,6 +76,7 @@ const PROJECTS = [
   },
   {
     id: "silicon-solar-cells",
+    thumb: "assets/images/cards/silicon-solar-cells.jpg",
     title: "Silicon Solar Cell Fabrication",
     summary: "Fabricated and characterized silicon solar cells from bare wafer to finished device.",
     date: "Mar – May 2026",
@@ -98,6 +102,7 @@ const PROJECTS = [
   },
   {
     id: "iot-environmental-monitor",
+    thumb: "assets/images/cards/iot-environmental-monitor.jpg",
     title: "IoT Environmental Monitor",
     summary: "An Arduino-based IoT device that monitors environmental conditions in controlled spaces, locally and remotely.",
     date: "Apr – May 2025",
@@ -110,6 +115,7 @@ const PROJECTS = [
   },
   {
     id: "line-following-robot",
+    thumb: "assets/images/cards/line-following-robot.jpg",
     title: "Line-Following Robot",
     summary: "Autonomous line tracking in C on a Basys MX3, with real-time status displays and audio-based control.",
     date: "Nov – Dec 2024",

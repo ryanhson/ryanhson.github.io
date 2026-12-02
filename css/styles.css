@@ -221,6 +221,27 @@ img, video { max-width: 100%; height: auto; display: block; }
 .media-ph.wide     { aspect-ratio: 21 / 9; }
 figure { margin: 0; }
 figcaption { font-size: .85rem; color: var(--muted); margin-top: 8px; }
+
+/* Real images in hero and article figures: never taller than the screen,
+   centered, and clickable (they open in the lightbox). */
+.hero-media img, .prose figure img {
+  display: block;
+  width: auto; max-width: 100%; height: auto;
+  max-height: min(560px, 75vh);
+  margin: 0 auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: #fff;                    /* screenshots with transparency stay readable in dark mode */
+  cursor: zoom-in;
+}
+.hero-media figcaption, .prose figure figcaption { text-align: center; }
+
+/* Embedded PDF (research poster) */
+.pdf-embed {
+  width: 100%; aspect-ratio: 4 / 3; max-height: 80vh;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface-2);
+}
 .media-frame { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
 
 /* ---------- Tags ---------- */
@@ -256,6 +277,16 @@ a.tag:hover { border-color: var(--accent); color: var(--accent); }
 .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
 .card .media-ph, .card img.thumb { border-radius: 0; border: 0; border-bottom: 1px solid var(--border); }
 .card img.thumb { aspect-ratio: 16 / 9; object-fit: cover; width: 100%; }
+/* Cards for projects without a photo: a solid panel naming the focus area */
+.card-fallback {
+  display: grid; place-items: center;
+  aspect-ratio: 16 / 9;
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--border);
+  color: var(--accent);
+  font-family: var(--font-mono); font-size: .85rem;
+  text-transform: uppercase; letter-spacing: .08em;
+}
 .card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .card-meta { font-size: .82rem; color: var(--muted); font-family: var(--font-mono); }
 .card h3 { margin: 0; font-size: 1.1rem; }
@@ -381,9 +412,18 @@ a.tag:hover { border-color: var(--accent); color: var(--accent); }
   padding: 24px;
 }
 .lightbox[hidden] { display: none; }
-.lightbox img { max-height: 85vh; max-width: 100%; border-radius: 6px; }
-.lightbox figcaption { color: #ddd; text-align: center; }
-.lightbox .icon-btn { position: absolute; top: 16px; right: 16px; }
+.lightbox figure { max-width: min(1100px, 100%); }
+.lightbox img { max-height: 80vh; max-width: 100%; margin: 0 auto; display: block; border-radius: 6px; background: #fff; }
+.lightbox figcaption { color: #ddd; text-align: center; max-width: 70ch; margin: 10px auto 0; }
+.lightbox .lb-count { display: block; font-family: var(--font-mono); font-size: .8rem; color: #aaa; margin-bottom: 2px; }
+.lightbox .icon-btn { position: absolute; top: 16px; right: 16px; background: rgba(0,0,0,.4); color: #fff; border-color: rgba(255,255,255,.3); }
+.lightbox .lb-prev, .lightbox .lb-next { top: 50%; right: auto; transform: translateY(-50%); width: 46px; height: 46px; }
+.lightbox .lb-prev { left: 16px; }
+.lightbox .lb-next { left: auto; right: 16px; }
+.lightbox .icon-btn[hidden] { display: none; }
+@media (max-width: 600px) {
+  .lightbox .lb-prev, .lightbox .lb-next { top: auto; bottom: 16px; transform: none; }
+}
 
 /* ---------- "Where to next?" block ---------- */
 .next-steps {
@@ -477,6 +517,8 @@ a.tag:hover { border-color: var(--accent); color: var(--accent); }
 /* ---------- About / contact ---------- */
 .two-col { display: grid; gap: 40px; grid-template-columns: 280px 1fr; align-items: start; }
 @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+.about-photo { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--border); }
+@media (max-width: 760px) { .about-photo { max-width: 260px; } }
 
 .contact-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; max-width: 520px; }
 .contact-list a {

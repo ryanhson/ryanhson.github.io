@@ -34,6 +34,8 @@
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     sun:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
     moon:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+    prev:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+    next:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
     download: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
   };
 
@@ -61,7 +63,9 @@
     const status = p.status ? `<span class="tag status">${p.status}</span>` : "";
     return `
       <article class="card" data-areas="${p.areas.join(" ")}" data-skills="${p.skills.map(slug).join(" ")}">
-        <div class="media-ph">Thumbnail: ${p.title}</div>
+        ${p.thumb
+          ? `<img class="thumb" src="${ROOT}${p.thumb}" alt="" loading="lazy" width="640" height="360">`
+          : `<div class="card-fallback" aria-hidden="true">${areaLabel(p.areas[0])}</div>`}
         <div class="card-body">
           <div class="card-meta">${p.date} · ${p.context} ${status}</div>
           <h3><a href="${projectUrl(p)}">${p.title}</a></h3>
@@ -369,8 +373,10 @@
   }
 
   /* ---------- Lightbox for gallery images ---------- */
+  // Any gallery, hero, or figure image opens enlarged. Inside a gallery the
+  // visitor can step through the set with the arrow buttons or arrow keys.
   function initLightbox() {
-    const images = document.querySelectorAll(".gallery img");
+    const images = document.querySelectorAll(".gallery img, .hero-media img, .prose figure img");
     if (!images.length) return;
 
     const box = document.createElement("div");
@@ -378,33 +384,65 @@
     box.hidden = true;
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-modal", "true");
-    box.innerHTML = `<button class="icon-btn" type="button" aria-label="Close">${ICONS.close}</button>
-      <figure><img alt=""><figcaption></figcaption></figure>`;
+    box.setAttribute("aria-label", "Enlarged image");
+    box.innerHTML = `<button class="icon-btn lb-close" type="button" aria-label="Close">${ICONS.close}</button>
+      <button class="icon-btn lb-prev" type="button" aria-label="Previous image">${ICONS.prev}</button>
+      <button class="icon-btn lb-next" type="button" aria-label="Next image">${ICONS.next}</button>
+      <figure><img alt=""><figcaption><span class="lb-count"></span><span class="lb-text"></span></figcaption></figure>`;
     document.body.appendChild(box);
 
     const img = box.querySelector("img");
-    const cap = box.querySelector("figcaption");
-    const closeBtn = box.querySelector("button");
+    const count = box.querySelector(".lb-count");
+    const text = box.querySelector(".lb-text");
+    const closeBtn = box.querySelector(".lb-close");
+    const prevBtn = box.querySelector(".lb-prev");
+    const nextBtn = box.querySelector(".lb-next");
+    let set = [];
+    let index = 0;
     let lastFocus = null;
+
+    const captionFor = (im) =>
+      im.dataset.caption || im.closest("figure")?.querySelector("figcaption")?.textContent.trim() || im.alt;
+
+    function show(i) {
+      index = (i + set.length) % set.length;
+      const im = set[index];
+      img.src = im.dataset.full || im.src;
+      img.alt = im.alt;
+      text.textContent = captionFor(im);
+      count.textContent = set.length > 1 ? `${index + 1} / ${set.length}` : "";
+    }
+
+    function open(im) {
+      const gallery = im.closest(".gallery");
+      set = gallery ? [...gallery.querySelectorAll("img")] : [im];
+      prevBtn.hidden = nextBtn.hidden = set.length < 2;
+      lastFocus = im;
+      show(set.indexOf(im));
+      box.hidden = false;
+      closeBtn.focus();
+    }
 
     const close = () => { box.hidden = true; lastFocus?.focus(); };
 
     images.forEach((im) => {
       im.tabIndex = 0;
-      const open = () => {
-        lastFocus = im;
-        img.src = im.dataset.full || im.src;
-        img.alt = im.alt;
-        cap.textContent = im.alt;
-        box.hidden = false;
-        closeBtn.focus();
-      };
-      im.addEventListener("click", open);
-      im.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+      im.setAttribute("role", "button");
+      im.setAttribute("aria-label", `Enlarge: ${im.alt}`);
+      im.addEventListener("click", () => open(im));
+      im.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(im); } });
     });
 
-    box.addEventListener("click", (e) => { if (e.target === box || e.target.closest("button")) close(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) close(); });
+    prevBtn.addEventListener("click", () => show(index - 1));
+    nextBtn.addEventListener("click", () => show(index + 1));
+    closeBtn.addEventListener("click", close);
+    box.addEventListener("click", (e) => { if (e.target === box) close(); });
+    document.addEventListener("keydown", (e) => {
+      if (box.hidden) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowLeft" && set.length > 1) show(index - 1);
+      else if (e.key === "ArrowRight" && set.length > 1) show(index + 1);
+    });
   }
 
   /* ---------- Init ---------- */
